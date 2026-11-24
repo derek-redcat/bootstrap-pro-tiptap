@@ -20,7 +20,7 @@ jobs:
       contents: write # push the chore(release) commit and tag, create the GitHub release
       issues: write
       pull-requests: write
-      id-token: write # npm provenance (and OIDC trusted publishing once configured)
+      id-token: write # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +42,5 @@ jobs:
         run: pnpm exec semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Required for the first publish: npm trusted publishing can only be set up once the package exists.
-          # After 1.0.0, configure a trusted publisher on npmjs.com and this secret can be removed.
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # npm auth uses trusted publishing (OIDC via id-token: write); no NPM_TOKEN needed.
+          # npmjs.com → bootstrap-pro-tiptap → Settings → Trusted publishing → GitHub Actions, workflow release.yml
