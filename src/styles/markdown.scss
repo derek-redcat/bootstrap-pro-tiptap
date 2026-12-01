@@ -9,62 +9,64 @@
 $monospace-font: menlo, monaco, consolas, 'Courier New', monospace;
 $line-space: 16px;
 $id: '--cyanosis';
-$l-base-color: #353535;
-$l-title-color: #005bb7;
-$l-strong-color: #2196f3;
-$l-em-color: #4fc3f7;
-$l-del-color: #ccc;
-$l-link-color: #3da8f5;
-$l-linkh-color: #007fff;
-$l-border-color: #bedcff;
-$l-border-color2: #ececec;
+$l-base-color: #212529;
+$l-title-color: #212529;
+$l-strong-color: currentcolor;
+$l-em-color: currentcolor;
+$l-del-color: #6c757d;
+$l-link-color: #0d6efd;
+$l-linkh-color: #0a58ca;
+$l-border-color: #dee2e6;
+$l-border-color2: #dee2e6;
+$l-accent-color: #ced4da;
 $l-bg-color: #fff;
-$l-blockquote-color: #8c8c8c;
-$l-blockquote-bg-color: #f0fdff;
-$l-code-color: #c2185b;
-$l-code-bg-color: #fff4f4;
-$l-code-pre-color: #f8f8f8;
-$l-table-border-color: #c3e0fd;
-$l-table-th-color: #dff0ff;
+$l-blockquote-color: #6c757d;
+$l-blockquote-bg-color: #f8f9fa;
+$l-code-color: #d63384;
+$l-code-bg-color: #f6f8fa;
+$l-code-pre-color: #f6f8fa;
+$l-table-border-color: #dee2e6;
+$l-table-th-color: #f8f9fa;
 $l-table-tht-color: $l-title-color;
-$l-table-tr-nc-color: #f7fbff;
-$l-table-trh-color: #e0edf7;
-$l-selection-text-color: #c80000;
-$l-selection-bg-color: rgb(175 207 247 / 25%);
+$l-table-tr-nc-color: #fcfcfd;
+$l-table-trh-color: #f1f3f5;
+$l-selection-text-color: $l-base-color;
+$l-selection-bg-color: rgb(13 110 253 / 20%);
 $l-selection-title-color: $l-title-color;
 $l-selection-title-bg-color: $l-selection-bg-color;
-$l-selection-del-color: #999;
-$l-selection-el-bg-color: #e8ebec;
-$l-selection-code-bg-color: #ffeaeb;
-$l-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
-$d-base-color: #cacaca;
-$d-title-color: #ddd;
-$d-strong-color: #fe9900;
-$d-em-color: #ffd28e;
-$d-del-color: #ccc;
-$d-link-color: #ffb648;
-$d-linkh-color: $d-strong-color;
-$d-border-color: #ffe3ba;
-$d-border-color2: #ffcb7b;
-$d-bg-color: #2f2f2f;
-$d-blockquote-color: #c7c7c7;
-$d-blockquote-bg-color: rgb(255 199 116 / 10%);
-$d-code-color: #000;
-$d-code-bg-color: $d-border-color2;
-$d-code-pre-color: rgb(255 227 185 / 50%);
-$d-table-border-color: $d-strong-color;
-$d-table-th-color: $d-link-color;
-$d-table-tht-color: $d-code-color;
-$d-table-tr-nc-color: #6d5736;
-$d-table-trh-color: #947443;
-$d-selection-text-color: #00c888;
-$d-selection-bg-color: rgb(175 207 247 / 25%);
-$d-selection-title-color: $d-code-color;
-$d-selection-title-bg-color: $d-strong-color;
-$d-selection-del-color: #999;
-$d-selection-el-bg-color: $d-code-color;
-$d-selection-code-bg-color: $d-border-color2;
-$d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
+$l-selection-del-color: $l-del-color;
+$l-selection-el-bg-color: $l-selection-bg-color;
+$l-selection-code-bg-color: $l-selection-bg-color;
+$l-selection-pre-code-bg-color: $l-selection-bg-color;
+$d-base-color: #dee2e6;
+$d-title-color: #f8f9fa;
+$d-strong-color: currentcolor;
+$d-em-color: currentcolor;
+$d-del-color: #adb5bd;
+$d-link-color: #6ea8fe;
+$d-linkh-color: #9ec5fe;
+$d-border-color: #495057;
+$d-border-color2: #495057;
+$d-accent-color: #6c757d;
+$d-bg-color: #212529;
+$d-blockquote-color: #adb5bd;
+$d-blockquote-bg-color: rgb(255 255 255 / 5%);
+$d-code-color: #e685b5;
+$d-code-bg-color: rgb(255 255 255 / 8%);
+$d-code-pre-color: rgb(255 255 255 / 5%);
+$d-table-border-color: #495057;
+$d-table-th-color: #343a40;
+$d-table-tht-color: $d-title-color;
+$d-table-tr-nc-color: rgb(255 255 255 / 3%);
+$d-table-trh-color: rgb(255 255 255 / 6%);
+$d-selection-text-color: $d-base-color;
+$d-selection-bg-color: rgb(110 168 254 / 30%);
+$d-selection-title-color: $d-title-color;
+$d-selection-title-bg-color: $d-selection-bg-color;
+$d-selection-del-color: $d-del-color;
+$d-selection-el-bg-color: $d-selection-bg-color;
+$d-selection-code-bg-color: $d-selection-bg-color;
+$d-selection-pre-code-bg-color: $d-selection-bg-color;
 
 @mixin light-and-dark($isDark: false) {
   #{$id}-base-color: if($isDark, $d-base-color, $l-base-color);
@@ -76,6 +78,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
   #{$id}-linkh-color: if($isDark, $d-linkh-color, $l-linkh-color);
   #{$id}-border-color: if($isDark, $d-border-color, $l-border-color);
   #{$id}-border-color-2: if($isDark, $d-border-color2, $l-border-color2);
+  #{$id}-accent-color: if($isDark, $d-accent-color, $l-accent-color);
   #{$id}-bg-color: if($isDark, $d-bg-color, $l-bg-color);
   #{$id}-blockquote-color: if($isDark, $d-blockquote-color, $l-blockquote-color);
   #{$id}-blockquote-bg-color: if($isDark, $d-blockquote-bg-color, $l-blockquote-bg-color);
@@ -113,7 +116,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
 @mixin blockquote-color {
   color: var(--cyanosis-blockquote-color);
   background-color: var(--cyanosis-blockquote-bg-color);
-  border-left: 4px solid var(--cyanosis-strong-color);
+  border-left: 4px solid var(--cyanosis-accent-color);
 }
 
 @mixin selection-color($bg-color: '', $txtColor: '') {
@@ -142,27 +145,10 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
   }
 
   h2 {
-    position: relative;
-    padding-right: 10px;
-    padding-left: 10px;
     border-bottom: 1px solid var(--cyanosis-border-color-2);
 
     @include head-title(10px, 24px);
     @include transition-color;
-
-    &::before {
-      position: relative;
-      top: -6px;
-      left: auto;
-      content: '「';
-    }
-
-    &::after {
-      position: relative;
-      top: 6px;
-      right: auto;
-      content: '」';
-    }
   }
 
   h3 {
@@ -173,12 +159,6 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
     padding-left: 6px;
 
     @include transition-color;
-
-    &::before {
-      padding-right: 6px;
-      color: var(--cyanosis-strong-color);
-      content: '»';
-    }
   }
 
   h4 {
@@ -209,10 +189,6 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
     margin-top: $line-space;
     margin-bottom: $line-space;
     line-height: inherit;
-
-    &:empty::after {
-      content: '\00A0';
-    }
   }
 
   img {
@@ -226,12 +202,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
     margin-top: 32px;
     margin-bottom: 32px;
     overflow: visible;
-    background-image: linear-gradient(
-      90deg,
-      var(--cyanosis-link-color),
-      rgb(255 0 0 / 30%),
-      var(--cyanosis-link-color)
-    );
+    background-color: var(--cyanosis-border-color-2);
     border-width: 0;
   }
 
@@ -258,7 +229,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
       margin: 0;
       overflow-x: auto;
       font-size: 12px;
-      color: #333;
+      color: var(--cyanosis-base-color);
       word-break: normal;
       background: var(--cyanosis-code-pre-color);
 
@@ -272,7 +243,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
       }
 
       &::-webkit-scrollbar-thumb {
-        background-color: var(--cyanosis-strong-color);
+        background-color: var(--cyanosis-accent-color);
         border-radius: 10px;
       }
     }
@@ -282,7 +253,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
     position: relative;
     color: var(--cyanosis-link-color);
     text-decoration: none;
-    border-bottom: 1px solid var(--cyanosis-border-color);
+    border-bottom: 1px solid currentcolor;
 
     &:hover {
       color: var(--cyanosis-linkh-color);
@@ -332,9 +303,9 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
 
     thead {
       font-size: 14px;
-      color: #000;
+      color: var(--cyanosis-table-tht-color);
       text-align: left;
-      background: #f6f6f6;
+      background: var(--cyanosis-table-th-color);
     }
 
     tbody td {
@@ -423,9 +394,9 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
     & > p {
       padding: 10px 20px;
       margin: 10px 0 0;
-      color: #666;
+      color: var(--cyanosis-blockquote-color);
       background-color: var(--cyanosis-blockquote-bg-color);
-      border: 2px dashed var(--cyanosis-strong-color);
+      border: 2px dashed var(--cyanosis-accent-color);
     }
   }
 
@@ -519,8 +490,8 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
         width: inherit;
         height: inherit;
         content: '';
-        background: #f0f8ff;
-        border: 1px solid #add6ff;
+        background: var(--cyanosis-bg-color);
+        border: 1px solid var(--cyanosis-accent-color);
         border-radius: 2px;
       }
 
@@ -533,7 +504,7 @@ $d-selection-pre-code-bg-color: rgb(160 200 255 / 25%);
           height: 0;
           font-size: 20px;
           font-weight: bold;
-          color: #f55;
+          color: var(--cyanosis-link-color);
           content: '\2713';
         }
       }
