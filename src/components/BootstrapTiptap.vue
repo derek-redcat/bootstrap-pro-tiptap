@@ -121,6 +121,10 @@ const editor = useEditor({
     }, EDITOR_UPDATE_THROTTLE_WAIT_TIME),
   },
   onUpdate: throttle<OnUpdate>(({ editor }) => {
+    // The trailing call can land after the component unmounts, once the editor is destroyed.
+    if (editor.isDestroyed)
+      return
+
     const output = getOutput(editor, props.output)
 
     lastEmittedValue.value = output
