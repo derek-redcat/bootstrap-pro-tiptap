@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Ismét',
   'editor.fullscreen.tooltip.fullscreen': 'Teljes képernyő',
   'editor.fullscreen.tooltip.exit': 'Kilépés a teljes képernyőből',
+  'editor.mention.empty': 'Nincs találat',
 }
 
 export default locale

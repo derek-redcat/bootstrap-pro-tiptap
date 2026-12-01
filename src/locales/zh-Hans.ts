@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': '重做',
   'editor.fullscreen.tooltip.fullscreen': '全屏',
   'editor.fullscreen.tooltip.exit': '退出全屏',
+  'editor.mention.empty': '无结果',
 }
 
 export default locale

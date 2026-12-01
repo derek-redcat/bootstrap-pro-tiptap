@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Ripristina',
   'editor.fullscreen.tooltip.fullscreen': 'Schermo intero',
   'editor.fullscreen.tooltip.exit': 'Esci da schermo intero',
+  'editor.mention.empty': 'Nessun risultato',
 }
 
 export default locale

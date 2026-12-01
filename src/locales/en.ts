@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Redo',
   'editor.fullscreen.tooltip.fullscreen': 'Fullscreen',
   'editor.fullscreen.tooltip.exit': 'Fullscreen Exit',
+  'editor.mention.empty': 'No results',
 }
 
 export default locale
