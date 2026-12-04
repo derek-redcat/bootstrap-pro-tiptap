@@ -119,7 +119,7 @@
     "@vitejs/plugin-vue": "^6.0.3",
     "@vueuse/core": "^14.1.0",
     "bootstrap": "^5.3.9",
-    "bootstrap-vue-next": "^1.2.4",
+    "bootstrap-vue-next": "^1.4.0",
     "conventional-changelog-conventionalcommits": "^9.1.0",
     "cz-git": "^1.12.0",
     "czg": "^1.12.0",
