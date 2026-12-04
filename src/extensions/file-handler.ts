@@ -16,6 +16,10 @@ import Logger from '@/utils/logger'
  * Images embedded in pasted HTML as `data:` URLs (as Google Docs does) are uploaded the same way:
  * each shows from a temporary `blob:` URL until its upload resolves, then takes the uploaded URL.
  * One whose upload fails is removed, so base64 image data never reaches the saved content.
+ *
+ * Microsoft Word pastes its images as `file://` paths to temporary files the page cannot read,
+ * but puts the same pictures on the clipboard as RTF. Those are matched to the `file://` images
+ * in order and uploaded the same way; a `file://` image that cannot be matched is dropped.
  */
 export interface FileHandlerOptions extends TiptapFileHandlerOptions {}
 
@@ -101,6 +105,38 @@ function dataUrlToFile(src: string): File | null {
 }
 
 /**
+ * Opens an RTF picture group up to its image data: `{\pict`, its properties, `\bliptag`, and the
+ * optional `\blipuid` group that precedes the hex bytes.
+ */
+const RTF_PICTURE_HEADER = /\{\\pict[\s\S]+?\\bliptag-?\d+(?:\\blipupi-?\d+)?(?:\{\\\*\\blipuid\s?[\da-f]+)?[\s}]*?/i
+
+/**
+ * A whole RTF picture group: the header above, then the image's hex bytes.
+ */
+const RTF_PICTURE = new RegExp(`(?:${RTF_PICTURE_HEADER.source})[\\da-f\\s]+\\}`, 'gi')
+
+/**
+ * The PNG and JPEG pictures in a clipboard's RTF, as files, in document order. Word stores each
+ * image again as a Windows metafile for older readers; those copies are skipped.
+ */
+function rtfImageFiles(rtf: string): File[] {
+  return (rtf.match(RTF_PICTURE) ?? []).flatMap((picture) => {
+    const type = picture.includes('\\pngblip')
+      ? 'image/png'
+      : picture.includes('\\jpegblip') ? 'image/jpeg' : null
+    if (!type)
+      return []
+
+    const hex = picture.replace(RTF_PICTURE_HEADER, '').replace(/[^\da-f]/gi, '')
+    const bytes = new Uint8Array(hex.length / 2)
+    for (let i = 0; i < bytes.length; i++)
+      bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16)
+
+    return [new File([bytes], `pasted-image.${type.split('/')[1]}`, { type })]
+  })
+}
+
+/**
  * Points every image whose source is `from` at `to`, or removes those images when `to` is null.
  * Kept out of the undo history, so undoing the paste removes the image rather than restoring
  * its temporary source.
@@ -133,26 +169,53 @@ function replaceImageSrc(editor: Editor, from: string, to: string | null) {
 }
 
 /**
- * Swaps each allowed `data:` image in pasted HTML for a `blob:` URL the editor can show while the
- * image uploads, then starts that upload. Returns the HTML unchanged when it has no such image.
+ * Swaps each image in pasted HTML whose bytes are on the clipboard but not at a loadable URL for a
+ * `blob:` URL the editor can show while the image uploads, then starts that upload:
+ *
+ * - `data:` images (e.g. from Google Docs), decoded from the URL itself;
+ * - `file://` images (from Microsoft Word), taken in order from the clipboard's RTF.
+ *
+ * A `file://` image that cannot be matched to an RTF picture is removed: it would never load.
+ * Returns the HTML unchanged when it has no such image.
  */
-function uploadPastedDataImages(editor: Editor, html: string, allowedMimeTypes: string[] | undefined): string {
-  if (!html.includes('data:'))
+function uploadPastedImages(editor: Editor, html: string, rtf: string, allowedMimeTypes: string[] | undefined): string {
+  if (!html.includes('data:') && !html.includes('file:'))
     return html
 
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  const images = Array.from(doc.querySelectorAll<HTMLImageElement>('img[src^="data:"]'))
-  const pending = images.flatMap((img) => {
-    const file = dataUrlToFile(img.getAttribute('src') ?? '')
-    if (!file || (allowedMimeTypes && !allowedMimeTypes.includes(file.type)))
-      return []
-
+  const pending: { file: File, blobUrl: string }[] = []
+  const isAllowed = (file: File) => !allowedMimeTypes || allowedMimeTypes.includes(file.type)
+  const stage = (img: HTMLImageElement, file: File) => {
     const blobUrl = URL.createObjectURL(file)
     img.setAttribute('src', blobUrl)
-    return [{ file, blobUrl }]
-  })
+    pending.push({ file, blobUrl })
+  }
 
-  if (!pending.length)
+  for (const img of Array.from(doc.querySelectorAll<HTMLImageElement>('img[src^="data:"]'))) {
+    const file = dataUrlToFile(img.getAttribute('src') ?? '')
+    if (file && isAllowed(file))
+      stage(img, file)
+  }
+
+  const localImages = Array.from(doc.querySelectorAll<HTMLImageElement>('img[src^="file:"]'))
+  if (localImages.length) {
+    const rtfFiles = rtfImageFiles(rtf)
+    // Pair images with RTF pictures only when the counts agree; otherwise the order cannot be trusted.
+    const matched = rtfFiles.length === localImages.length
+
+    if (!matched)
+      Logger.warn(`Dropped ${localImages.length} pasted image(s) with a local file path: the clipboard held ${rtfFiles.length} matching picture(s).`)
+
+    localImages.forEach((img, index) => {
+      const file = matched ? rtfFiles[index] : null
+      if (file && isAllowed(file))
+        stage(img, file)
+      else
+        img.remove()
+    })
+  }
+
+  if (!pending.length && !localImages.length)
     return html
 
   const upload = getUpload(editor)
@@ -198,13 +261,26 @@ export const FileHandler = /* @__PURE__ */ TiptapFileHandler.extend<FileHandlerO
 
   addProseMirrorPlugins() {
     const { editor } = this
+    // The RTF of the paste being handled. ProseMirror runs the paste event handler, then parses the
+    // pasted HTML (calling transformPastedHTML) synchronously within the same event.
+    let pastedRtf = ''
 
     return [
       ...(this.parent?.() || []),
       new Plugin({
         key: new PluginKey('fileHandlerPastedImages'),
         props: {
-          transformPastedHTML: html => uploadPastedDataImages(editor, html, this.options.allowedMimeTypes),
+          handleDOMEvents: {
+            paste: (_view, event) => {
+              pastedRtf = event.clipboardData?.getData('text/rtf') ?? ''
+              return false
+            },
+          },
+          transformPastedHTML: (html) => {
+            const rtf = pastedRtf
+            pastedRtf = ''
+            return uploadPastedImages(editor, html, rtf, this.options.allowedMimeTypes)
+          },
         },
       }),
     ]
