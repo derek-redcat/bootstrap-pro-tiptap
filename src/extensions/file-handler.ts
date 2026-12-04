@@ -23,6 +23,36 @@ import Logger from '@/utils/logger'
  */
 export interface FileHandlerOptions extends TiptapFileHandlerOptions {}
 
+export interface FileHandlerStorage {
+  /** `blob:` URLs of pasted images still uploading. */
+  pendingUploads: Set<string>
+}
+
+declare module '@tiptap/core' {
+  interface Storage {
+    fileHandler: FileHandlerStorage
+  }
+}
+
+/**
+ * The editor's HTML without the images still uploading, so a save made before an upload resolves
+ * never stores a `blob:` URL, which would be broken for every other reader. The image arrives in
+ * the next update, once its upload resolves.
+ */
+export function withoutPendingUploads(editor: Editor, html: string): string {
+  const pending = editor.storage.fileHandler?.pendingUploads
+  if (!pending?.size)
+    return html
+
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  for (const img of Array.from(doc.querySelectorAll('img'))) {
+    if (pending.has(img.getAttribute('src') ?? ''))
+      img.remove()
+  }
+
+  return doc.body.innerHTML
+}
+
 /**
  * The image MIME types handled when `allowedMimeTypes` is not configured.
  */
@@ -219,17 +249,22 @@ function uploadPastedImages(editor: Editor, html: string, rtf: string, allowedMi
     return html
 
   const upload = getUpload(editor)
+  const { pendingUploads } = editor.storage.fileHandler
 
   for (const { file, blobUrl } of pending) {
+    pendingUploads.add(blobUrl)
     Promise.resolve(upload?.(file))
       .then((url) => {
         if (!url)
           throw new Error('No link received after upload')
 
+        // Settled before the swap, whose update must include the image.
+        pendingUploads.delete(blobUrl)
         replaceImageSrc(editor, blobUrl, url)
       })
       .catch((error) => {
         Logger.error(`Failed to execute upload file: ${error}`)
+        pendingUploads.delete(blobUrl)
         replaceImageSrc(editor, blobUrl, null)
       })
       .finally(() => URL.revokeObjectURL(blobUrl))
@@ -238,7 +273,11 @@ function uploadPastedImages(editor: Editor, html: string, rtf: string, allowedMi
   return doc.body.innerHTML
 }
 
-export const FileHandler = /* @__PURE__ */ TiptapFileHandler.extend<FileHandlerOptions>({
+export const FileHandler = /* @__PURE__ */ TiptapFileHandler.extend<FileHandlerOptions, FileHandlerStorage>({
+  addStorage() {
+    return { pendingUploads: new Set<string>() }
+  },
+
   addOptions() {
     return {
       ...this.parent?.() as TiptapFileHandlerOptions,

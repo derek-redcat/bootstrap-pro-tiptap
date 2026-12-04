@@ -3,9 +3,10 @@ import type { Editor as CoreEditor } from '@tiptap/core'
 import type { AnyExtension, EditorOptions } from '@tiptap/vue-3'
 import type { BootstrapTiptapOnChange } from '@/type'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
-import { computed, provide, ref, toRef, unref, useAttrs, watch } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, toRef, unref, useAttrs, watch } from 'vue'
 
 import { EDITOR_UPDATE_THROTTLE_WAIT_TIME, EDITOR_UPDATE_WATCH_THROTTLE_WAIT_TIME } from '@/constants/define'
+import { withoutPendingUploads } from '@/extensions/file-handler'
 
 import { useBsTheme, useMarkdownTheme, useProvideTiptapStore } from '@/hooks'
 import { useLocale } from '@/locales'
@@ -107,6 +108,23 @@ const sortExtensions = computed<AnyExtension[]>(() => {
   return [...exts, ...diff].map((k, i) => k.configure({ sort: i }))
 })
 
+const onUpdate = throttle<OnUpdate>(({ editor }) => {
+  // The trailing call can land after the component unmounts, once the editor is destroyed.
+  if (editor.isDestroyed)
+    return
+
+  const output = getOutput(editor, props.output)
+
+  lastEmittedValue.value = output
+  emit('update:modelValue', output)
+
+  emit('change', { editor, output })
+}, EDITOR_UPDATE_THROTTLE_WAIT_TIME)
+
+// Registered before useEditor's own unmount hook, which destroys the editor, so an edit still
+// waiting on the throttle is emitted while the editor can be read.
+onBeforeUnmount(() => onUpdate.flush())
+
 const editor = useEditor({
   content: props.modelValue,
   editorProps: {
@@ -120,18 +138,9 @@ const editor = useEditor({
       return false
     }, EDITOR_UPDATE_THROTTLE_WAIT_TIME),
   },
-  onUpdate: throttle<OnUpdate>(({ editor }) => {
-    // The trailing call can land after the component unmounts, once the editor is destroyed.
-    if (editor.isDestroyed)
-      return
-
-    const output = getOutput(editor, props.output)
-
-    lastEmittedValue.value = output
-    emit('update:modelValue', output)
-
-    emit('change', { editor, output })
-  }, EDITOR_UPDATE_THROTTLE_WAIT_TIME),
+  onUpdate,
+  // Blur fires before the click that saves or closes, so that click sees the latest edit.
+  onBlur: () => onUpdate.flush(),
   extensions: unref(sortExtensions),
   autofocus: false,
   editable: !props.disabled,
@@ -187,7 +196,7 @@ const contentDynamicStyles = computed(() => {
 function getOutput(editor: CoreEditor, output: Props['output']) {
   if (props.removeDefaultWrapper) {
     if (output === 'html')
-      return editor.isEmpty ? '' : editor.getHTML()
+      return editor.isEmpty ? '' : withoutPendingUploads(editor, editor.getHTML())
     if (output === 'json')
       return editor.isEmpty ? {} : editor.getJSON()
     if (output === 'text')
@@ -196,7 +205,7 @@ function getOutput(editor: CoreEditor, output: Props['output']) {
   }
 
   if (output === 'html')
-    return editor.getHTML()
+    return withoutPendingUploads(editor, editor.getHTML())
   if (output === 'json')
     return editor.getJSON()
   if (output === 'text')
@@ -205,7 +214,8 @@ function getOutput(editor: CoreEditor, output: Props['output']) {
 }
 
 const onValueChange = throttle((val: NonNullable<Props['modelValue']>) => {
-  if (!editor.value)
+  // The trailing call can land after the component unmounts, once the editor is destroyed.
+  if (!editor.value || editor.value.isDestroyed)
     return
 
   const output = getOutput(editor.value, props.output)
@@ -224,6 +234,8 @@ const onValueChange = throttle((val: NonNullable<Props['modelValue']>) => {
 const onDisabledChange = (val: boolean) => editor.value?.setEditable(!val)
 
 watch(() => props.modelValue, onValueChange)
+// A parent value not yet applied has nowhere to go once the editor is gone.
+onBeforeUnmount(() => onValueChange.cancel())
 watch(() => props.disabled, onDisabledChange)
 
 provide('disableToolbar', toRef(() => props.disableToolbar))
