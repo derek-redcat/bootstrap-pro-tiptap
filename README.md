@@ -214,6 +214,7 @@ All available extensions：
 - [`CodeBlock`](./src/extensions/code-block.ts)
 - [`Clear`](./src/extensions/clear.ts)
 - [`Fullscreen`](./src/extensions/fullscreen.ts)
+- [`SourceCode`](./src/extensions/source-code.ts) — edit the content as HTML; applied when the textarea loses focus or source mode is left
 - [`History`](./src/extensions/history.ts)
 
 ## Custom theme

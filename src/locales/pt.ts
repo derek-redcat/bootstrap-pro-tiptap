@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Refazer',
   'editor.fullscreen.tooltip.fullscreen': 'Tela cheia',
   'editor.fullscreen.tooltip.exit': 'Sair da tela cheia',
+  'editor.sourceCode.tooltip': 'Código-fonte',
   'editor.mention.empty': 'Nenhum resultado',
 }
 

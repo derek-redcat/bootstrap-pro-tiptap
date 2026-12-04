@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Rétablir',
   'editor.fullscreen.tooltip.fullscreen': 'Plein écran',
   'editor.fullscreen.tooltip.exit': 'Quitter le plein écran',
+  'editor.sourceCode.tooltip': 'Source',
   'editor.mention.empty': 'Aucun résultat',
 }
 

@@ -4,12 +4,16 @@ import { BButton, BTooltip } from 'bootstrap-vue-next'
 import { computed, inject, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { getIcon } from '@/constants/icons'
+import { useTiptapStore } from '@/hooks'
 import { provideActivator } from '@/hooks/use-activator'
 import { actionButtonProps } from './props'
 
 const props = defineProps(actionButtonProps)
 
 const disableToolbar = inject<Readonly<Ref<boolean>>>('disableToolbar', ref(false))
+// Undefined outside an editor's toolbar.
+const store = useTiptapStore()
+const disabledBySourceMode = computed(() => !props.allowInSourceMode && !!store?.state.isSourceMode)
 
 const btnRef = ref<ComponentPublicInstance | null>(null)
 const el = computed<HTMLElement | null>(() => (btnRef.value?.$el as HTMLElement | undefined) ?? null)
@@ -33,7 +37,7 @@ function onClick() {
       class="bootstrap-pro-tiptap-action__btn"
       size="sm"
       variant="link"
-      :disabled="disableToolbar || disabled"
+      :disabled="disableToolbar || disabled || disabledBySourceMode"
       :class="{ active }"
       :aria-pressed="active"
       :aria-label="tooltip || undefined"

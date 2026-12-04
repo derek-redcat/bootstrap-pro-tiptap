@@ -3,14 +3,14 @@ import type { Editor as CoreEditor } from '@tiptap/core'
 import type { AnyExtension, EditorOptions } from '@tiptap/vue-3'
 import type { BootstrapTiptapOnChange } from '@/type'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
-import { computed, onBeforeUnmount, provide, ref, toRef, unref, useAttrs, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, provide, ref, toRef, unref, useAttrs, watch } from 'vue'
 
 import { EDITOR_UPDATE_THROTTLE_WAIT_TIME, EDITOR_UPDATE_WATCH_THROTTLE_WAIT_TIME } from '@/constants/define'
 import { withoutPendingUploads } from '@/extensions/file-handler'
 
 import { useBsTheme, useMarkdownTheme, useProvideTiptapStore } from '@/hooks'
 import { useLocale } from '@/locales'
-import { differenceBy, getCssUnitWithDefault, hasExtension, isEqual, throttle } from '@/utils/utils'
+import { differenceBy, formatHtml, getCssUnitWithDefault, hasExtension, isEqual, throttle } from '@/utils/utils'
 import BubbleMenu from './BubbleMenu.vue'
 import TipTapToolbar from './TiptapToolbar.vue'
 
@@ -85,7 +85,7 @@ const lastEmittedValue = ref<Props['modelValue']>(props.modelValue)
 // Theme is detected from an anchor that stays in place, so it survives the fullscreen teleport to <body>
 const anchorRef = ref<HTMLElement | null>(null)
 const { isDark, themeAttr } = useBsTheme(anchorRef, () => props.dark)
-const { state, isFullscreen } = useProvideTiptapStore()
+const { state, isFullscreen, isSourceMode } = useProvideTiptapStore()
 const { markdownThemeStyle } = useMarkdownTheme(
   computed(() => props.markdownTheme),
   (value: string) => {
@@ -121,9 +121,18 @@ const onUpdate = throttle<OnUpdate>(({ editor }) => {
   emit('change', { editor, output })
 }, EDITOR_UPDATE_THROTTLE_WAIT_TIME)
 
+// Source mode: the textarea's HTML, and the HTML it was opened with
+const sourceRef = ref<HTMLTextAreaElement | null>(null)
+const source = ref('')
+let sourceSeed = ''
+
 // Registered before useEditor's own unmount hook, which destroys the editor, so an edit still
-// waiting on the throttle is emitted while the editor can be read.
-onBeforeUnmount(() => onUpdate.flush())
+// waiting on the throttle, or in the source textarea, is emitted while the editor can be read.
+onBeforeUnmount(() => {
+  if (unref(isSourceMode))
+    applySource()
+  onUpdate.flush()
+})
 
 const editor = useEditor({
   content: props.modelValue,
@@ -148,6 +157,29 @@ const editor = useEditor({
 })
 
 const { t } = useLocale()
+
+/**
+ * Parses the edited source into the editor and emits the result. Untouched source is left alone,
+ * so opening and closing source mode never rewrites the content.
+ */
+function applySource() {
+  const instance = editor.value
+  if (!instance || instance.isDestroyed || source.value === sourceSeed)
+    return
+
+  instance.commands.setContent(source.value, { emitUpdate: true })
+  sourceSeed = source.value
+  onUpdate.flush()
+}
+
+/**
+ * Shows the editor's own HTML, not the emitted output: an image still uploading keeps its `blob:`
+ * URL, so it survives an edit to the source and still gets its uploaded URL.
+ */
+function openSource(instance: CoreEditor) {
+  source.value = instance.isEmpty ? '' : formatHtml(instance.getHTML())
+  sourceSeed = source.value
+}
 
 const contentDynamicClasses = computed(() => {
   const values: Record<string, any> = {
@@ -229,6 +261,10 @@ const onValueChange = throttle((val: NonNullable<Props['modelValue']>) => {
   const { from, to } = editor.value.state.selection
   editor.value.commands.setContent(val, { emitUpdate: false })
   editor.value.commands.setTextSelection({ from, to })
+
+  // Shows the new content in an open source view, unless the user has edits there to keep.
+  if (unref(isSourceMode) && source.value === sourceSeed)
+    openSource(editor.value)
 }, EDITOR_UPDATE_WATCH_THROTTLE_WAIT_TIME)
 
 const onDisabledChange = (val: boolean) => editor.value?.setEditable(!val)
@@ -237,6 +273,21 @@ watch(() => props.modelValue, onValueChange)
 // A parent value not yet applied has nowhere to go once the editor is gone.
 onBeforeUnmount(() => onValueChange.cancel())
 watch(() => props.disabled, onDisabledChange)
+
+watch(isSourceMode, async (inSource) => {
+  const instance = editor.value
+  if (!instance || instance.isDestroyed)
+    return
+
+  if (!inSource) {
+    applySource()
+    return
+  }
+
+  openSource(instance)
+  await nextTick()
+  sourceRef.value?.focus()
+})
 
 provide('disableToolbar', toRef(() => props.disableToolbar))
 
@@ -277,11 +328,27 @@ defineExpose({ editor })
         <!-- Edit Mode -->
         <BubbleMenu v-if="!hideBubble" :editor="editor" />
 
+        <!-- Source Mode -->
+        <textarea
+          v-if="isSourceMode"
+          ref="sourceRef"
+          v-model="source"
+          class="form-control font-monospace border-0 rounded-0 bootstrap-pro-tiptap-editor__source"
+          :style="contentDynamicStyles"
+          :readonly="disabled"
+          :aria-label="t('editor.sourceCode.tooltip')"
+          spellcheck="false"
+          data-testid="source"
+          @blur="applySource"
+        />
+
         <slot
           name="editor"
           v-bind="{ editor, props: { 'class': 'bootstrap-pro-tiptap-editor__content', 'data-testid': 'value' } }"
         >
+          <!-- Hidden, not removed, in source mode, so the editor view stays mounted -->
           <EditorContent
+            v-show="!isSourceMode"
             class="bootstrap-pro-tiptap-editor__content"
             :class="contentDynamicClasses"
             :style="contentDynamicStyles"

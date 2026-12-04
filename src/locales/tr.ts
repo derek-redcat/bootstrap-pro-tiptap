@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'İleri Al',
   'editor.fullscreen.tooltip.fullscreen': 'Tam Ekran',
   'editor.fullscreen.tooltip.exit': 'Tam Ekrandan Çık',
+  'editor.sourceCode.tooltip': 'Kaynak',
   'editor.mention.empty': 'Sonuç bulunamadı',
 }
 

@@ -64,6 +64,7 @@ import {
   mdiUndo,
   mdiVideoPlus,
   mdiWater,
+  mdiXml,
 } from '@mdi/js'
 
 export interface ToolbarIconsOptions {
@@ -96,6 +97,7 @@ export interface ToolbarIconsOptions {
   redo: string
   markdownTheme: string
   fullscreen: string
+  sourceCode: string
 }
 
 export interface IconsOptions extends ToolbarIconsOptions {
@@ -180,6 +182,7 @@ const icons: IconsOptions = {
   redo: mdiRedo,
   markdownTheme: mdiPalette,
   fullscreen: mdiFullscreen,
+  sourceCode: mdiXml,
 
   // heading
   h1: mdiFormatHeader1,

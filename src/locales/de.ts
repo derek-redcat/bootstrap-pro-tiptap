@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Wiederholen',
   'editor.fullscreen.tooltip.fullscreen': 'Vollbild',
   'editor.fullscreen.tooltip.exit': 'Vollbild beenden',
+  'editor.sourceCode.tooltip': 'Quelltext',
   'editor.mention.empty': 'Keine Ergebnisse',
 }
 

@@ -20,6 +20,11 @@ export const actionButtonProps = {
     type: Boolean,
     default: false,
   },
+  /** Keeps the button enabled while the editor shows its HTML source, when the rest of the toolbar is disabled */
+  allowInSourceMode: {
+    type: Boolean,
+    default: false,
+  },
   color: {
     type: String,
     default: undefined,

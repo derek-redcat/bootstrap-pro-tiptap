@@ -55,6 +55,7 @@ function onAction(_useWindow: boolean = false) {
     :editor="editor"
     :icon="icon"
     :tooltip="tooltip"
+    allow-in-source-mode
     :action="() => onAction(useWindow)"
   />
 </template>

@@ -127,6 +127,11 @@ $primary-color: var(--bs-primary, #0d6efd);
       }
     }
 
+    &__source {
+      font-size: 0.875em;
+      resize: vertical;
+    }
+
     &__menu-bubble {
       .bootstrap-pro-tiptap-toolbar {
         padding: 2px 4px;

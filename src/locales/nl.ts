@@ -78,6 +78,7 @@ const locale: Record<string, string> = {
   'editor.redo.tooltip': 'Stap verder',
   'editor.fullscreen.tooltip.fullscreen': 'Volledig scherm',
   'editor.fullscreen.tooltip.exit': 'Volledig scherm verlaten',
+  'editor.sourceCode.tooltip': 'Bron',
   'editor.mention.empty': 'Geen resultaten',
 }
 

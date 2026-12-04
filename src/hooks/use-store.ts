@@ -38,6 +38,13 @@ interface Instance {
    */
   isFullscreen: boolean
 
+  /**
+   * Whether the content is shown as editable HTML source instead of the editor
+   *
+   * @default false
+   */
+  isSourceMode: boolean
+
   /** Text color */
   color?: string
 
@@ -53,6 +60,7 @@ export const [useProvideTiptapStore, useTiptapStore] = createInjectionState(() =
     defaultLang: DEFAULT_LANG_VALUE,
     defaultMarkdownTheme: DEFAULT_MARKDOWN_THEME_VALUE,
     isFullscreen: false,
+    isSourceMode: false,
     color: undefined,
     highlight: undefined,
   })
@@ -61,6 +69,12 @@ export const [useProvideTiptapStore, useTiptapStore] = createInjectionState(() =
 
   function toggleFullscreen() {
     state.isFullscreen = !state.isFullscreen
+  }
+
+  const isSourceMode = computed(() => state.isSourceMode)
+
+  function toggleSourceMode() {
+    state.isSourceMode = !state.isSourceMode
   }
 
   watchEffect(() => {
@@ -73,5 +87,7 @@ export const [useProvideTiptapStore, useTiptapStore] = createInjectionState(() =
     state,
     isFullscreen,
     toggleFullscreen,
+    isSourceMode,
+    toggleSourceMode,
   }
 })

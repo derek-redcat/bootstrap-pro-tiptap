@@ -88,3 +88,16 @@ export function isExtEnableAndActive(editor: Editor, name: string): boolean {
 }
 
 export { differenceBy, isEqual, omit, throttle } from 'es-toolkit/compat'
+
+const BLOCK_TAGS = 'address|blockquote|div|dl|figure|h[1-6]|li|ol|p|pre|table|tbody|td|tfoot|th|thead|tr|ul'
+const CONTAINER_TAGS = 'blockquote|ol|table|tbody|tfoot|thead|tr|ul'
+const LINE_BREAK_AFTER = new RegExp(`(</(?:${BLOCK_TAGS})>|<(?:${CONTAINER_TAGS}|hr)\\b[^>]*>)(?=<)`, 'g')
+
+/**
+ * Starts a new line after each closing block tag, and after an opening tag whose children are
+ * blocks, so serialized HTML reads one block per line. The breaks fall only where the parser
+ * ignores whitespace: between blocks, never inside text or a `<pre>`.
+ */
+export function formatHtml(html: string): string {
+  return html.replace(LINE_BREAK_AFTER, '$1\n')
+}
