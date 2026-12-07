@@ -261,6 +261,9 @@ const onValueChange = throttle((val: NonNullable<Props['modelValue']>) => {
   const { from, to } = editor.value.state.selection
   editor.value.commands.setContent(val, { emitUpdate: false })
   editor.value.commands.setTextSelection({ from, to })
+  // The editor now holds the parent's value, so a later change back to the last emitted value
+  // is a real change, not an echo, and must be applied.
+  lastEmittedValue.value = val
 
   // Shows the new content in an open source view, unless the user has edits there to keep.
   if (unref(isSourceMode) && source.value === sourceSeed)

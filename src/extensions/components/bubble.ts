@@ -5,7 +5,7 @@ import type { ButtonViewParams, ButtonViewReturn, ExtensionNameKeys } from '@/ty
 import { deleteSelection } from '@tiptap/pm/commands'
 
 import { IMAGE_SIZE, VIDEO_SIZE } from '@/constants/define'
-import { isString } from '@/utils/utils'
+import { isFunction, isString } from '@/utils/utils'
 import { ActionButton } from './ActionButton'
 
 /** Represents the floating types for bubble images */
@@ -327,7 +327,8 @@ export function generateBubbleTypeMenu<T = any>(list: NodeTypeMenu, defaultList:
       }
 
       const findExt = extensions.find(k => k.name === ext)
-      if (findExt) {
+      // An extension configured with `button: false` has no button here either.
+      if (findExt && isFunction(findExt.options?.button)) {
         const { button } = findExt.options as any
         const _button: ButtonViewReturn = button({ editor, extension: findExt, t })
 
