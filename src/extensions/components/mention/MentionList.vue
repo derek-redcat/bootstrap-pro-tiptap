@@ -3,7 +3,7 @@ import type { MentionNodeAttrs } from '@tiptap/extension-mention'
 import type { SuggestionKeyDownProps } from '@tiptap/suggestion'
 
 import { BListGroup, BListGroupItem, BSpinner } from 'bootstrap-vue-next'
-import { ref, watch } from 'vue'
+import { ref, useTemplateRef, watch } from 'vue'
 
 import { useLocale } from '@/locales'
 
@@ -31,10 +31,32 @@ const props = withDefaults(defineProps<Props>(), {
 const { t } = useLocale()
 
 const selectedIndex = ref(0)
+const list = useTemplateRef<HTMLElement>('list')
 
 watch(() => props.items, () => {
   selectedIndex.value = 0
 })
+
+/**
+ * Keeps the highlighted item visible as the arrow keys move it past the list's max-height.
+ * Scrolls the list only, never the page, so the editor stays put.
+ */
+function scrollSelectedIntoView() {
+  const active = list.value?.querySelector<HTMLElement>('.active')
+
+  if (!list.value || !active)
+    return
+
+  const listRect = list.value.getBoundingClientRect()
+  const itemRect = active.getBoundingClientRect()
+
+  if (itemRect.top < listRect.top)
+    list.value.scrollTop -= listRect.top - itemRect.top
+  else if (itemRect.bottom > listRect.bottom)
+    list.value.scrollTop += itemRect.bottom - listRect.bottom
+}
+
+watch([selectedIndex, () => props.items], scrollSelectedIntoView, { flush: 'post' })
 
 function selectItem(index: number) {
   const item = props.items[index]
@@ -78,7 +100,7 @@ defineExpose({ onKeyDown })
 </script>
 
 <template>
-  <div class="bpt-mention-list shadow-sm">
+  <div ref="list" class="bpt-mention-list shadow-sm">
     <BListGroup>
       <BListGroupItem
         v-for="(item, index) in items"
